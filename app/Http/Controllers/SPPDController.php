@@ -19,6 +19,7 @@ use App\Models\Skpd;
 use App\Models\Sppd_user;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use PDF;
 
 class SPPDController extends Controller
 {
@@ -121,6 +122,15 @@ class SPPDController extends Controller
         } else {
             return view('sppd.users.akses', compact('user'));
         }
+    }
+    public function cetakSPPD()
+    {
+        $sppd = Sppd::with('user')->orderBy('id', 'desc')->get();
+
+        $pdf = PDF::loadView('cetak.cetakLaporan', compact('sppd'))
+            ->setPaper('A4', 'landscape');
+
+        return $pdf->download('Daftar-SPPD.pdf');
     }
     public static function CekUserSppd($id_user, $id_sppd)
     {
@@ -291,5 +301,33 @@ class SPPDController extends Controller
         Sppd::destroy($sppd);
         session()->flash('Success', 'Berhasil Menghapus SPPD');
         return back();
+    }
+
+    public function updateStatuSPPD($id)
+    {
+        $sppd = Sppd::find($id);
+
+        if (!$sppd) {
+            return redirect()->back()->with('error', 'Data SPPD tidak ditemukan');
+        }
+
+        $sppd->status = 'perjalanan';
+        $sppd->save();
+
+        return redirect()->back()->with('success', 'Status SPPD berhasil diubah menjadi Perjalanan');
+    }
+
+    public function updateStatuSelesaiSPPD($id)
+    {
+        $sppd = Sppd::find($id);
+
+        if (!$sppd) {
+            return redirect()->back()->with('Failed', 'Data SPPD tidak ditemukan');
+        }
+
+        $sppd->status = 'Selesai';
+        $sppd->save();
+
+        return redirect()->back()->with('Success', 'Status SPPD berhasil diubah menjadi Selesai');
     }
 }

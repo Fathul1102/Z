@@ -51,6 +51,7 @@
                                 <th scope="col">No Surat</th>
                                 <th scope="col">Acara</th>
                                 <th scope="col">Yang diperintah</th>
+                                <th scope="col">Status</th>
                                 <th scope="col">Action</th>
                             </tr>
                         </thead>
@@ -66,9 +67,10 @@
                                 <td>
                                     <?php $no1=1; ?>
                                     @foreach ($sppd_data->user as $us)
-                                        <div>{{ $no1++ }}. {{ Str::limit($us->nama,20,'...') }}</div>
+                                    <div>{{ $no1++ }}. {{ Str::limit($us->nama,20,'...') }}</div>
                                     @endforeach
                                 </td>
+                                <td>{{  $sppd_data->status  }}</td>
                                 <td>
                                     <form action="{{ Route('SPPD') }}/{{ $sppd_data->id }}/delete" method="post">
                                         <a href="{{ Route('SPPD') }}/{{ $sppd_data->id }}/SPPD" class="btn btn-primary" style="font-size: 12px">SPPD</a>  
@@ -77,6 +79,15 @@
                                         <button type="button" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#Modal{{ $sppd_data->id }}">
                                             Hapus
                                         </button>
+                                    </form>
+                                    <form action="{{ route('updateStatusSelesai', $sppd_data->id) }}" method="POST" style="display:inline">
+                                        @csrf
+                                        @method('PUT')
+                                        <button class="btn btn-warning" style="font-size:12px">
+                                            Selesai
+                                        </button>
+                                    </form>
+                                    </td>
                                         
                                         <!-- Modal -->
                                         <div class="modal fade" id="Modal{{ $sppd_data->id }}" tabindex="-1" role="dialog" aria-labelledby="Hapus{{ $sppd_data->id }}" aria-hidden="true">

@@ -32,7 +32,11 @@
                         <hr>
                         <div class="d-flex justify-content-center">
                             <a href="{{ Route('CetakSPT') }}/{{ $sppd->id }}" target="_blank"class="btn-lg btn-block btn-info shadow-sm mb-2"
-                                style="font-weight: 600; text-decoration:none;">Cetak SPT</a>
+                                style="font-weight: 600; text-decoration:none;">Cetak SPT Pendamping</a>
+                        </div>
+                        <div class="d-flex justify-content-center">
+                            <a href="{{ Route('CetakSPT1') }}/{{ $sppd->id }}" target="_blank"class="btn-lg btn-block btn-info shadow-sm mb-2"
+                                style="font-weight: 600; text-decoration:none;">Cetak SPT Dewan</a>
                         </div>
                         <div class="d-flex justify-content-center">
                             <a href="{{ Route('CetakSPPD') }}/{{ $sppd->id }}" target="_blank"  class="btn-lg btn-info shadow-sm mb-2 col-12 m-1"

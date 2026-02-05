@@ -16,6 +16,7 @@ class CreateSppdTable extends Migration
             $table->date('tgl_pergi');
             $table->date('tgl_kembali');
             $table->string('acara');
+            $table->enum('status', ['pengajuan', 'perjalanan', 'selesai']);
             $table->timestamps();
         });
 

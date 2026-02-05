@@ -82,6 +82,7 @@ Route::prefix('Admin')->middleware('auth')->group(function () {
 
 Route::prefix('SPPD')->middleware('auth')->group(function () {
     Route::get('/', 'SPPDController@index')->name('SPPD');
+    Route::get('/cetak', 'SPPDController@cetakSPPD')->name('cetakSPPD');
     Route::get('/Entry', 'SPPDController@entry')->name('EntrySPPD');
     Route::post('/Entry', 'SPPDController@storeentry');
     Route::get('{id}/add', 'SPPDController@addfollower');
@@ -89,7 +90,8 @@ Route::prefix('SPPD')->middleware('auth')->group(function () {
     Route::get('{id}/SPPD/', 'SPPDController@showsppd');
     Route::get('{id}/edit', 'SPPDController@editsppd');
     Route::delete('{id}/delete', 'SPPDController@deletesppd');
-    
+    Route::put('{id}/status', 'SPPDController@updateStatuSPPD')->name('updateStatus');
+    Route::put('{id}/statusSelesai', 'SPPDController@updateStatuSelesaiSPPD')->name('updateStatusSelesai');
 
     // Angkutan
     Route::get('{id}/angkutan', 'SPPDController@angkutan');
@@ -114,10 +116,12 @@ Route::prefix('SPPD')->middleware('auth')->group(function () {
 
 Route::prefix('Cetak')->middleware('auth')->group(function () {
     Route::get('/SPT', 'CetakController@index')->name('CetakSPT');
+    Route::get('/SPT1', 'CetakController@index')->name('CetakSPT1');
     Route::get('/SPPD', 'CetakController@index')->name('CetakSPPD');
     Route::get('/KWITANSI', 'CetakController@kwitansi')->name('CetakKWITANSI');
 
     Route::get('/SPPD/{id}', 'CetakController@SPPD');
     Route::get('/SPT/{id}', 'CetakController@SPT');
+    Route::get('/SPT1/{id}', 'CetakController@SPT1');
     Route::get('/KWITANSI/{id}', 'CetakController@kwitansi');
 });

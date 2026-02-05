@@ -35,6 +35,10 @@
                         <a class="btn btn-primary mb-1" style="font-size: 14px" href="{{ Route('EntrySPPD') }}">
                             <i class="fa fa-envelope"></i>&nbsp;
                             Tambah SPPD
+                        </a>&nbsp
+                        <a href="{{ route('cetakSPPD') }}"
+                            class="btn btn-danger mb-1">
+                            Cetak PDF
                         </a>
                         
                     </div>
@@ -46,6 +50,7 @@
                                 <th scope="col">No Surat</th>
                                 <th scope="col">Acara</th>
                                 <th scope="col">Yang diperintah</th>
+                                <th scope="col">Keterangan</th>
                                 <th scope="col">Action</th>
                             </tr>
                         </thead>
@@ -62,8 +67,16 @@
                                         <div>{{ $no1++ }}. {{ Str::limit($user->nama,20,'...') }}</div>
                                         @endforeach
                                     </td>
+                                    <td>{{ $item->status }}</td>
                                     <td>
-                                        <a href="{{ Route('SPPD') }}/{{ $item->id }}/SPPD"class="btn btn-primary" style="font-size: 12px">SPPD</a>
+                                        <a href="{{ Route('SPPD') }}/{{ $item->id }}/SPPD"class="btn btn-primary" style="font-size: 12px">SPPD</a>&nbsp
+                                        <form action="{{ route('updateStatus', $item->id) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <button class="btn btn-success" style="font-size: 12px">
+                                                Terima
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             
