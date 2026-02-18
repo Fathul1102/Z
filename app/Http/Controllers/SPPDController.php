@@ -19,7 +19,7 @@ use App\Models\Skpd;
 use App\Models\Sppd_user;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class SPPDController extends Controller
 {
@@ -127,7 +127,7 @@ class SPPDController extends Controller
     {
         $sppd = Sppd::with('user')->orderBy('id', 'desc')->get();
 
-        $pdf = PDF::loadView('cetak.cetakLaporan', compact('sppd'))
+        $pdf = Pdf::loadView('cetak.cetakLaporan', compact('sppd'))
             ->setPaper('A4', 'landscape');
 
         return $pdf->download('Daftar-SPPD.pdf');
