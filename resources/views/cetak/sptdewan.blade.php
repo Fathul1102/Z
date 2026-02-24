@@ -52,7 +52,7 @@ foreach ($sppd->dasar_surat as $sppd_data) {
         $pdf->Cell(25,5,'',$border,0,'L');
         $pdf->Cell(5,5,$a++.'. ',$border,0,'R');
         $pdf->Multicell(155,5, 'Surat dari Pimpinan DPRD Kota Probolinggo kepada Ketua DPRD Kota Malang tanggal 18 Desember 2025  nomor : 000.1.2/      /425.050/2025 Perihal : Pelaksanaan Studi Referensi Komisi III DPRD Kota Probolinggo, dengan ini :',$border,'J');
-        
+
     }else {
         $pdf->Cell(30,5,$a++.'. ',$border,0,'R');
         $pdf->Multicell(160,5, $sppd_data->dasar_surat ?? '',$border,'J');
@@ -68,7 +68,7 @@ $pdf->SetFont('Arial','',10);
 // $pdf->Cell(25,5,'Kepada  :',$border,0,'L');
 // $pdf->Cell(5,5,': ',$border,0,'R');
 // $pdf->Multicell(155,5, 'Nama-Nama ( Sebagaimana Terlampir',$border,'J');
-        
+
 
 $pdf->Cell(25,5,'Kepada  :',$border,0,'L');
 $pdf->Cell(165,5,'Nama-Nama ( Sebagaimana Terlampir )',$border,1,'L');

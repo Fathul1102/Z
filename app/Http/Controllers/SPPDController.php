@@ -37,78 +37,97 @@ class SPPDController extends Controller
         }
         return view('sppd.users.sppd', compact('user', 'sppd'));
     }
+
     public function entry()
     {
         $user = User::getUser();
         $tempatb = User::enum_get('tempat', 'tempat_berangkat');
-        $kabid = User::select('nama')->where('role', 'Kepala Bidang')->first();
+        $kabid = User::where('role', 'Kepala Bidang')->first();
         return view('sppd.users.entry', compact('user', 'tempatb', 'kabid'));
     }
+
     public function storeentry(Request $request)
     {
+        // Cari data kabid di DB hanya untuk cadangan NIP & Jabatan
         $kabid = User::where('role', 'Kepala Bidang')->first();
+
         $validation = $this->validate($request, [
+            'Nama'              => 'required',
+            'NamaKabid'         => 'required',
             'Acara'             => 'required',
             'TempatBerangkat'   => 'required',
             'Tanggal_Berangkat' => 'required|date',
             'Tanggal_Kembali'   => 'required|date|after_or_equal:Tanggal_Berangkat'
         ]);
+
         if ($request->TempatTujuan == null) {
-            session()->flash('Failed', 'Gagal Menambah SPPD');
+            session()->flash('Failed', 'Gagal Menambah SPPD: Tempat Tujuan belum dipilih');
             return Redirect(Route('SPPD'));
         }
+
         if ($validation) {
             $surat = Nosurat::getDataSurat();
-            Sppd::create([
+
+            // 1. Simpan Data SPPD
+            $sppd_baru = Sppd::create([
                 'no_surat'      => $surat->no_surat,
                 'tahun_surat'   => $surat->tahun_surat,
                 'tgl_pergi'     => $request->Tanggal_Berangkat,
                 'tgl_kembali'   => $request->Tanggal_Kembali,
                 'acara'         => $request->Acara
             ]);
-            $sppdid = Sppd::select('id')->orderBy('id', 'DESC')->first();
-            User::find(Auth::user()->id)->sppd()->attach($sppdid->id);
+
+            $sppdid_baru = $sppd_baru->id;
+
+            // 2. Hubungkan ke User yang sedang login
+            User::find(Auth::user()->id)->sppd()->attach($sppdid_baru);
+
+            // 3. Simpan Tempat
             Tempat::create([
-                'sppd_id'           => $sppdid->id,
+                'sppd_id'           => $sppdid_baru,
                 'tempat_berangkat'  => $request->TempatBerangkat,
                 'tempat_tujuan'     => $request->TempatTujuan
             ]);
+
+            // 4. Simpan Kabid (PERBAIKAN ERROR DI SINI)
             Kabid::create([
-                'sppd_id' => $sppdid->id,
-                'nama_kabid' => $kabid->nama,
-                'nip' => $kabid->nip,
-                'jabatan' => $kabid->jabatan->jabatan
+                'sppd_id'    => $sppdid_baru,
+                'nama_kabid' => $request->NamaKabid, // Mengambil dari input manual
+                'nip'        => $kabid->nip ?? '-',  // Pakai NIP dari DB, jika tidak ada pakai '-'
+                'jabatan'    => $kabid->jabatan->jabatan ?? 'Kepala Bidang' // Antisipasi null
             ]);
-            Angkutan::create([
-                'sppd_id' => $sppdid->id
-            ]);
-            Keterangan::create([
-                'sppd_id' => $sppdid->id
-            ]);
-            Bbsppd::create([
-                'sppd_id' => $sppdid->id
-            ]);
-            // Update Surat
+
+            // 5. Simpan Data Pendukung Lainnya
+            Angkutan::create(['sppd_id' => $sppdid_baru]);
+            Keterangan::create(['sppd_id' => $sppdid_baru]);
+            Bbsppd::create(['sppd_id' => $sppdid_baru]);
+
+            // 6. Update Nomor Surat
             $this->updatenosurat($surat);
+
+            // 7. Simpan Dasar Surat
             $dasar = Dasar::get();
             foreach ($dasar as $isi) {
                 DasarSurat::create([
-                    'sppd_id'            => $sppdid->id,
-                    'dasar_surat'   => $isi->dasar
+                    'sppd_id'     => $sppdid_baru,
+                    'dasar_surat' => $isi->dasar
                 ]);
             }
+
             session()->flash('Success', 'Berhasil Menambah SPPD');
-            return Redirect(Route('SPPD'));    # code...
+            return Redirect(Route('SPPD'));
         } else {
-            session()->flash('Failed', 'Gagal Menambah SPPD');
+            session()->flash('Failed', 'Gagal Menambah SPPD: Validasi tidak terpenuhi');
             return Redirect(Route('SPPD'));
         }
     }
+
     public function updatenosurat($surat)
     {
         $nosurat = $surat->no_surat + 1;
         $surat->update(['no_surat' => $nosurat]);
     }
+
     public function showsppd($id)
     {
         $user = User::getUser();
@@ -123,6 +142,7 @@ class SPPDController extends Controller
             return view('sppd.users.akses', compact('user'));
         }
     }
+
     public function cetakSPPD()
     {
         $sppd = Sppd::with('user')->orderBy('id', 'desc')->get();
@@ -132,6 +152,7 @@ class SPPDController extends Controller
 
         return $pdf->download('Daftar-SPPD.pdf');
     }
+
     public static function CekUserSppd($id_user, $id_sppd)
     {
         foreach ($id_sppd as $sppd_data) {
@@ -142,6 +163,7 @@ class SPPDController extends Controller
             }
         }
     }
+
     public function editsppd($id)
     {
         $user = User::getUser();
@@ -154,6 +176,7 @@ class SPPDController extends Controller
             return view('sppd.users.akses', compact('user'));
         }
     }
+
     public function addfollower($id)
     {
         $user = User::getUser();
@@ -168,6 +191,7 @@ class SPPDController extends Controller
             return view('sppd.users.akses', compact('user'));
         }
     }
+
     public function storeaddfollower(Request $request, $id)
     {
         if ($request->nip != null) {
@@ -179,12 +203,14 @@ class SPPDController extends Controller
             return back();
         }
     }
+
     public function removefollower($sppd_id, $users_id)
     {
         Sppd_user::select()->where('sppd_id', $sppd_id)->where('users_id', $users_id)->delete();
         session()->flash('Success', 'Berhasil Menghapus Pengikut');
         return back();
     }
+
     public function angkutan($id)
     {
         $user = User::getUser();
@@ -197,6 +223,7 @@ class SPPDController extends Controller
             return view('sppd.users.akses', compact('user'));
         }
     }
+
     public function storeangkutan($id, Request $request)
     {
         $angkutan = Angkutan::where('sppd_id', $id)->first();
@@ -206,6 +233,7 @@ class SPPDController extends Controller
         session()->flash('Success', 'Berhasil Set Angkutan');
         return back();
     }
+
     public function storejenis($id, Request $request)
     {
         $angkutan = Angkutan::where('sppd_id', $id)->first();
@@ -215,6 +243,7 @@ class SPPDController extends Controller
         session()->flash('Success', 'Berhasil Set Jenis Kendaraan');
         return back();
     }
+
     public function storeplat($id, Request $request)
     {
         $angkutan = Angkutan::where('sppd_id', $id)->first();
@@ -224,6 +253,7 @@ class SPPDController extends Controller
         session()->flash('Success', 'Berhasil Set Nomor Plat');
         return back();
     }
+
     public function storeumum($id, Request $request)
     {
         $angkutan = Angkutan::where('sppd_id', $id)->first();
@@ -233,6 +263,7 @@ class SPPDController extends Controller
         session()->flash('Success', 'Berhasil Set Kendaraan Umum');
         return back();
     }
+
     public function storesewa($id, Request $request)
     {
         $angkutan = Angkutan::where('sppd_id', $id)->first();
@@ -242,6 +273,7 @@ class SPPDController extends Controller
         session()->flash('Success', 'Berhasil Set Kendaraan Sewa');
         return back();
     }
+
     public function bebanbiaya($id)
     {
         $user = User::getUser();
@@ -250,14 +282,15 @@ class SPPDController extends Controller
         $program = Program::get();
         $kegiatan = Kegiatan::get();
         $rekening = Rekening::get();
-        $bbsppd = Bbsppd::get()->where('sppd_id',$id)->first();
+        $bbsppd = Bbsppd::get()->where('sppd_id', $id)->first();
         if ($this->CekUserSppd($user, $sppd)) {
             $sppd = $sppd->first();
-            return view('sppd.users.bebanbiaya', compact('user', 'sppd','skpd','program','kegiatan','rekening','bbsppd'));
+            return view('sppd.users.bebanbiaya', compact('user', 'sppd', 'skpd', 'program', 'kegiatan', 'rekening', 'bbsppd'));
         } else {
             return view('sppd.users.akses', compact('user'));
         }
     }
+
     public function storebebanbiaya($id, Request $request)
     {
         $bbsppd = Bbsppd::where('sppd_id', $id)->first();
@@ -267,12 +300,13 @@ class SPPDController extends Controller
             'kegiatan' => $request->Kegiatan,
             'rekening' => $request->KodeRekening
         ]);
-        session()->flash('Success', 'Berhasil Set Kendaraan Sewa');
+        session()->flash('Success', 'Berhasil Set Beban Biaya');
         return back();
     }
+
     public function selesai($id)
     {
-        return Redirect(Route('SPPD').'/'.$id.'/SPPD');
+        return Redirect(Route('SPPD') . '/' . $id . '/SPPD');
     }
 
     public function keterangan($id)
@@ -286,6 +320,7 @@ class SPPDController extends Controller
             return view('sppd.users.akses', compact('user'));
         }
     }
+
     public function storeketerangan($id, Request $request)
     {
         $keterangan = Keterangan::where('sppd_id', $id)->first();
@@ -295,11 +330,14 @@ class SPPDController extends Controller
         session()->flash('Success', 'Berhasil Set Keterangan');
         return back();
     }
+
     public function deletesppd($id)
     {
         $sppd = Sppd::select('*')->where('id', $id)->first();
-        Sppd::destroy($sppd);
-        session()->flash('Success', 'Berhasil Menghapus SPPD');
+        if ($sppd) {
+            Sppd::destroy($sppd->id);
+            session()->flash('Success', 'Berhasil Menghapus SPPD');
+        }
         return back();
     }
 
@@ -308,13 +346,13 @@ class SPPDController extends Controller
         $sppd = Sppd::find($id);
 
         if (!$sppd) {
-            return redirect()->back()->with('error', 'Data SPPD tidak ditemukan');
+            return redirect()->back()->with('Failed', 'Data SPPD tidak ditemukan');
         }
 
         $sppd->status = 'perjalanan';
         $sppd->save();
 
-        return redirect()->back()->with('success', 'Status SPPD berhasil diubah menjadi Perjalanan');
+        return redirect()->back()->with('Success', 'Status SPPD berhasil diubah menjadi Perjalanan');
     }
 
     public function updateStatuSelesaiSPPD($id)

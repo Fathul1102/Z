@@ -67,7 +67,7 @@ $tabelsppd = new easyTable($pdf, '{10,45,45,55,45}','border:1; paddingX:2');
 $no = 1;
 // 1
 
-$tabelsppd->easyCell($no++.". ", 'valign:T;'); 
+$tabelsppd->easyCell($no++.". ", 'valign:T;');
 $tabelsppd->easyCell('Pengguna Anggaran', 'colspan:2');
 $tabelsppd->easyCell('Bidang '.$bidang->nama_bidang,'colspan:2');
 $tabelsppd->printRow();
@@ -83,8 +83,8 @@ foreach ($sppduser as $sppd_data2) {
                 $nip       = $sppd_data->nip;
                 $golongan   = $sppd_data->golongan->golongan;
                 $tanggal_lahir   = $sppd_data->tanggal_lahir;
-                $jabatan    = $sppd_data->jabatan->jabatan; 
-                $nama_eselon     = $sppd_data->eselon->nama_eselon; 
+                $jabatan    = $sppd_data->jabatan->jabatan;
+                $nama_eselon     = $sppd_data->eselon->nama_eselon;
                 if ($nama_eselon == "Eselon II") {
                     $klutser = "C";
                 }elseif ($nama_eselon == "Eselon III" || $nama_eselon == "PJFT Gol IV/c") {
@@ -97,7 +97,7 @@ foreach ($sppduser as $sppd_data2) {
                     $klutser = "";
                 }
             }
-            
+
         }
     }
 }
@@ -109,7 +109,7 @@ $tabelsppd->easyCell($no++.". ", 'rowspan:3;valign:T');
 $tabelsppd->easyCell('a. Pangkat dan Golongan','border:0;colspan:2');
 $tabelsppd->easyCell('a. '.$golongan ?? '-','border:LR;colspan:2');
 $tabelsppd->printRow();
-// 4 
+// 4
 $tabelsppd->easyCell('b. Jabatan / Instansi','border:0;colspan:2');
 $tabelsppd->easyCell('b. '.$jabatan ?? '-','border:LR;colspan:2');
 $tabelsppd->printRow();
@@ -131,7 +131,7 @@ $angkutan = '';
 if ($sppd->angkutan->angkutan == "Angkutan Dinas") {
     if ($sppd->angkutan->jenis == "Roda Dua") {
         if ($sppd->angkutan->plat != null) {
-            $angkutan = "Sepeda Motor Dinas - " .$sppd->angkutan->plat; 
+            $angkutan = "Sepeda Motor Dinas - " .$sppd->angkutan->plat;
         }else {
             $angkutan = "Sepeda Motor Dinas ";
         }
@@ -145,7 +145,7 @@ if ($sppd->angkutan->angkutan == "Angkutan Dinas") {
 }elseif ($sppd->angkutan->angkutan == "Angkutan Pribadi") {
     if ($sppd->angkutan->jenis == "Roda Dua") {
         if ($sppd->angkutan->plat != null) {
-            $angkutan = "Sepeda Motor Pribadi - " .$sppd->angkutan->plat; 
+            $angkutan = "Sepeda Motor Pribadi - " .$sppd->angkutan->plat;
         }else {
             $angkutan = "Sepeda Motor Pribadi ";
         }
@@ -175,7 +175,7 @@ $tabelsppd->easyCell($no++.". ", 'valign:T;border:LRB');
 $tabelsppd->easyCell('Alat Angkutan Yang Dipergunakan','colspan:2');
 $tabelsppd->easyCell($angkutan, 'border:LRB;colspan:2');
 $tabelsppd->printRow();
-// 8 
+// 8
 $tabelsppd->easyCell($no++.". ", 'rowspan:2;valign:T;border:LRB');
 $tabelsppd->easyCell('a. Tempat Berangkat','border:0;colspan:2');
 $tabelsppd->easyCell('a. '.$sppd->tempat->tempat_berangkat ?? '-','border:LR;colspan:2');
@@ -210,13 +210,13 @@ $tabelsppd->easyCell('','border:'.$bordered.';');
 $tabelsppd->easyCell('Tanggal Lahir','border:'.$bordered.'L;');
 $tabelsppd->easyCell('Keterangan','border:'.$bordered.'LR;');
 $tabelsppd->printRow();
-// 14 
+// 14
 $b = 0;
 foreach ($sppduser as $sppd_data2) {
     foreach ($sppduserpegawai as $sppd_data) {
         if ($sppd_data->id == $sppd_data2->users_id) {
             if (++$b != 1) {
-                
+
                 if ($a == $b) {
                     $border = "LRB";
                 }else {
@@ -240,7 +240,7 @@ $tabelsppd->easyCell($no++.". ", 'rowspan:3;valign:T');
 $tabelsppd->easyCell('Pembebanan Anggaran','border:0;colspan:2');
 $tabelsppd->easyCell('','border:LR;colspan:2');
 $tabelsppd->printRow();
-// 16 
+// 16
 $tabelsppd->easyCell('a. Instansi','border:0;colspan:2');
 $tabelsppd->easyCell($sppd->bbsppd->skpd,'border:LR;colspan:2');
 $tabelsppd->printRow();
@@ -293,7 +293,7 @@ $tabel2 = new easyTable(
 /* ===================== I ===================== */
 $tabel2->easyCell('', 'valign:T; align:L');
 $tabel2->easyCell(
-    
+
     ''
 );
 
